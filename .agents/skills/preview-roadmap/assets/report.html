@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }}</title>
+  <style>
+:root {
+  --pillar-future-ready-content-management: #0969da;
+  --pillar-deep-integrations-and-customizations: #bf3989;
+  --pillar-dx-for-humans-with-ai: #8250df;
+  --pillar-how-we-build-wagtail: #1f883d;
+  --pillar-enabling-capabilities: #bc4c00;
+  --pillar-maintenance: #9a6700;
+  --pillar-other: #59636e;
+  --size-danger: #d1242f;
+  --size-attention: #9a6700;
+  --size-muted: #59636e;
+  --size-success: #1a7f37;
+  --size-accent: #0969da;
+}
+*{box-sizing:border-box}
+html{font:100%/1.45 system-ui;color:#35494c;background:#f7f8f5}
+body{max-width:108rem;margin:auto;padding:1.4rem clamp(1rem,3vw,3rem) 4rem}
+header{display:flex;align-items:baseline;gap:.4rem 1.4rem;flex-wrap:wrap;border-top:4px solid #00695e;padding-top:.7rem}
+h1,h2{font-family:Georgia,serif;font-weight:500}
+h1{font-size:2.2rem;margin:0}
+header p{margin:0}
+h2{margin:2rem 0 .6rem;font-size:1.65rem}
+a{color:#005a53;text-underline-offset:.16em}
+nav ul{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;list-style:none;padding:0}
+nav{border-bottom:1px solid #bcc8c2}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.8rem}
+article{padding:1rem;display:flex;flex-direction:column;background:white;background:linear-gradient(color-mix(in srgb,var(--card-pillar-color) 2%,white),white 7rem);border:1px solid var(--card-pillar-color);border-top:4px solid var(--card-pillar-color);border-radius:0 0 5px 5px;position:relative;overflow:hidden}
+h3{font-size:1.1rem;line-height:1.25;margin:0 0 .4rem}
+article p{font-size:.92rem;margin:0 0 1rem}
+footer{margin-top:auto;border-top:1px solid var(--card-pillar-color);padding-top:.6rem;font-size:.78rem}
+:focus-visible{outline:3px solid #9e4500;outline-offset:3px}
+@media(max-width:70rem){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:48rem){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:32rem){.cards{grid-template-columns:1fr}
+}
+.permalink{font:normal .85rem system-ui;color:#586966;text-decoration:none;padding:.2em}
+.permalink:hover{text-decoration:underline}
+.new h3{padding-right:1.5rem}
+.ribbon{position:absolute;top:.45rem;right:-1.5rem;width:5rem;text-align:center;transform:rotate(45deg);background:#203934;color:white;font:bold .72rem/1.55 system-ui}
+.size-XL{color:var(--size-danger)}
+.size-L{color:var(--size-attention)}
+.size-M{color:var(--size-muted)}
+.size-S{color:var(--size-success)}
+.size-XS{color:var(--size-accent)}
+  </style>
+</head>
+<body>
+{% macro permalink(id, label) -%}
+<a class="permalink" href="#{{ id }}" aria-label="Permalink to {{ label }}">#</a>
+{%- endmacro %}
+  <header>
+    <h1 id="{{ title_id }}">{{ title }}</h1>
+    <p><a href="{{ rfc_url }}">Read the RFC</a> · <time datetime="{{ generated_on.isoformat() }}">{{ generated_on.day }} {{ generated_on.strftime("%B %Y") }}</time></p>
+  </header>
+  <nav>
+    <ul>
+      {% for section in sections %}
+      <li><a href="#{{ section.id }}">{{ section.title }}</a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+  <main id="main">
+    {% for section in sections %}
+    <section id="{{ section.id }}">
+      <h2>{{ section.title }} {{ permalink(section.id, section.title) }}</h2>
+      <div class="cards">
+        {% for card in section["items"] %}
+        <article class="{{ 'new' if card.new else 'existing' }}" style="--card-pillar-color: var(--pillar-{{ pillar_keys[card.pillar] }})">
+          {% if card.new %}
+          <span class="ribbon">New</span>
+          {% endif %}
+          <h3 id="{{ card.id }}"><a href="{{ card.url }}">{{ card.title }}</a></h3>
+          <p>{{ card.summary | inline_markdown }}</p>
+          <footer><span class="size-{{ card.size }}">{{ card.size }}</span> · {{ card.pillar }}</footer>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+  </main>
+</body>
+</html>
